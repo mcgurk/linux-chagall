@@ -20,6 +20,33 @@
  AR_CLASS(	.arch	armv7-a	)
  M_CLASS(	.arch	armv7-m	)
 
+
+/* SM-T805 bring-up: stackless, position-independent sec_log marker. */
+		.macro chagall_trace, digit, base, ptr, off, addr, tmp
+		movw	\base, #0
+		movt	\base, #0x2600
+		ldr	\tmp, [\base, #-8]
+		movw	\off, #0x4f4c
+		movt	\off, #0x4d47
+		cmp	\tmp, \off
+		bne	.Lchagall_done\@
+		ldr	\ptr, [\base, #-4]
+		.irp ch, 10, 90, \digit, 10
+		ubfx	\off, \ptr, #0, #21
+		add	\addr, \base, \off
+		mov	\tmp, #\ch
+		strb	\tmp, [\addr]
+		mcr	p15, 0, \addr, c7, c10, 1
+		add	\ptr, \ptr, #1
+		.endr
+		dsb	sy
+		str	\ptr, [\base, #-4]
+		sub	\addr, \base, #4
+		mcr	p15, 0, \addr, c7, c10, 1
+		dsb	sy
+.Lchagall_done\@:
+		.endm
+
 /*
  * Debugging stuff
  *
@@ -221,6 +248,7 @@ start:
 
 		__EFI_HEADER
 1:
+		chagall_trace 48, r3, r4, r5, r6, r12
  ARM_BE8(	setend	be		)	@ go BE8 if compiled for BE8
  AR_CLASS(	mrs	r9, cpsr	)
 #ifdef CONFIG_ARM_VIRT_EXT
@@ -257,6 +285,7 @@ not_angel:
 		 */
 
 		.text
+		chagall_trace 49, r0, r1, r2, r3, r12
 
 #ifdef CONFIG_AUTO_ZRELADDR
 		/*
@@ -327,6 +356,7 @@ not_angel:
 		cmpcc	r4, r0
 		orrcc	r4, r4, #1		@ remember we skipped cache_on
 		blcs	cache_on
+		chagall_trace 50, r0, r1, r2, r3, r12
 
 restart:	adr	r0, LC1
 		ldr	sp, [r0]
@@ -539,6 +569,7 @@ dtb_check_done:
 		mov	pc, r0
 
 wont_overwrite:
+		chagall_trace 51, r0, r1, r2, r3, r12
 		adr	r0, LC0
 		ldmia	r0, {r1, r2, r3, r11, r12}
 		sub	r0, r0, r1		@ calculate the delta offset
@@ -627,11 +658,13 @@ not_relocated:	mov	r0, #0
  *   r7  = architecture ID
  *   r8  = atags pointer
  */
+		chagall_trace 52, r0, r1, r2, r3, r12
 		mov	r0, r4
 		mov	r1, sp			@ malloc space above stack
 		add	r2, sp, #MALLOC_SIZE	@ 64k max
 		mov	r3, r7
 		bl	decompress_kernel
+		chagall_trace 53, r0, r1, r2, r3, r12
 
 		get_inflated_image_size	r1, r2, r3
 
@@ -639,6 +672,7 @@ not_relocated:	mov	r0, #0
 		add	r1, r1, r0		@ end of inflated image
 		bl	cache_clean_flush
 		bl	cache_off
+		chagall_trace 54, r0, r1, r2, r3, r12
 
 #ifdef CONFIG_ARM_VIRT_EXT
 		mrs	r0, spsr		@ Get saved CPU boot mode
