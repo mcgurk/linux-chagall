@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Samsung's Exynos5420 Chagall LTE board device tree source
+ *
+ * Copyright (c) 2012-2013 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ * Copyright (c) 2022 Henrik Grimler
+ */
+
+/dts-v1/;
+#include "exynos5420-galaxy-tab-common.dtsi"
+
+/ {
+	model = "Samsung Chagall LTE based on Exynos5420";
+	compatible = "samsung,chagall-lte", "samsung,exynos5420", \
+		     "samsung,exynos5";
+};
+
+
+
+&ldo17_reg {
+	regulator-name = "VDD_IRLED_3V3";
+	regulator-min-microvolt = <3300000>;
+	regulator-max-microvolt = <3300000>;
+	regulator-always-on;
+	regulator-boot-on;
+
+	regulator-state-mem {
+		regulator-off-in-suspend;
+	};
+};
+
+
+
+&ldo29_reg {
+	regulator-name = "VDD_TCON_1V8";
+	regulator-min-microvolt = <1900000>;
+	regulator-max-microvolt = <1900000>;
+
+	regulator-state-mem {
+		regulator-off-in-suspend;
+	};
+};
+
+&ldo31_reg {
+	regulator-name = "VDD_GRIP_1V8";
+	regulator-min-microvolt = <1800000>;
+	regulator-max-microvolt = <1800000>;
+	regulator-always-on;
+	regulator-boot-on;
+
+	regulator-state-mem {
+		regulator-off-in-suspend;
+	};
+};
+
+&ldo32_reg {
+	regulator-name = "VDD_TSP_1V8";
+	regulator-min-microvolt = <1900000>;
+	regulator-max-microvolt = <1900000>;
+
+	regulator-state-mem {
+		regulator-off-in-suspend;
+	};
+};
+
+/*
+ * SM-T805 initial mainline bring-up.
+ * Keep the first boot limited to RAM and USB.
+ */
+
+&hsi2c_7 {
+        pmic@66 {
+                interrupts = <0 IRQ_TYPE_LEVEL_LOW>;
+        };
+};
+
+&s2mps11_irq {
+        samsung,pin-pud = <EXYNOS_PIN_PULL_UP>;
+};
+
+&usbdrd_dwc3_0 {
+        dr_mode = "peripheral";
+        maximum-speed = "high-speed";
+};
+
+&usbdrd_dwc3_1 {
+        status = "disabled";
+};
+
+&usbdrd3_1 {
+        status = "disabled";
+};
+
+&gpu {
+        status = "disabled";
+};
+
+&mixer {
+        status = "disabled";
+};
+
+&mmc_0 {
+        status = "disabled";
+};
+
+&mmc_1 {
+        status = "disabled";
+};
+
+&mmc_2 {
+        status = "disabled";
+};
+
+/* Regulators not registered by the Samsung Chagall kernel. */
+/delete-node/ &ldo15_reg;
+/delete-node/ &ldo28_reg;
+
+/*
+ * Regulators not registered by the Samsung Chagall LTE kernel.
+ * Avoid imposing unverified voltage constraints during bring-up.
+ */
+
+/delete-node/ &buck7_reg;
+/delete-node/ &buck8_reg;
+/delete-node/ &buck9_reg;
+/delete-node/ &buck10_reg;
+
+/delete-node/ &ldo1_reg;
+/delete-node/ &ldo5_reg;
+/delete-node/ &ldo8_reg;
+/delete-node/ &ldo18_reg;
+/delete-node/ &ldo25_reg;
+/delete-node/ &ldo36_reg;
+/delete-node/ &ldo37_reg;
+
+/* Keep the node referenced by the disabled eMMC controller. */
+&ldo3_reg {
+    /delete-property/ regulator-min-microvolt;
+    /delete-property/ regulator-max-microvolt;
+    /delete-property/ regulator-always-on;
+    /delete-property/ regulator-boot-on;
+    /delete-node/ regulator-state-mem;
+};
+
+/* Conservative bring-up thermal limits. */
+
+&cpu0_thermal {
+    polling-delay = <1000>;
+    polling-delay-passive = <1000>;
+
+    trips {
+        cpu-alert-0 {
+            temperature = <70000>;
+        };
+
+        cpu-alert-1 {
+            temperature = <75000>;
+        };
+
+        cpu-alert-2 {
+            temperature = <80000>;
+        };
+
+        cpu-crit-0 {
+            temperature = <90000>;
+        };
+    };
+};
+
+&cpu1_thermal {
+    polling-delay = <1000>;
+    polling-delay-passive = <1000>;
+
+    trips {
+        cpu-alert-0 {
+            temperature = <70000>;
+        };
+
+        cpu-alert-1 {
+            temperature = <75000>;
+        };
+
+        cpu-alert-2 {
+            temperature = <80000>;
+        };
+
+        cpu-crit-0 {
+            temperature = <90000>;
+        };
+    };
+};
+
+&cpu2_thermal {
+    polling-delay = <1000>;
+    polling-delay-passive = <1000>;
+
+    trips {
+        cpu-alert-0 {
+            temperature = <70000>;
+        };
+
+        cpu-alert-1 {
+            temperature = <75000>;
+        };
+
+        cpu-alert-2 {
+            temperature = <80000>;
+        };
+
+        cpu-crit-0 {
+            temperature = <90000>;
+        };
+    };
+};
+
+&cpu3_thermal {
+    polling-delay = <1000>;
+    polling-delay-passive = <1000>;
+
+    trips {
+        cpu-alert-0 {
+            temperature = <70000>;
+        };
+
+        cpu-alert-1 {
+            temperature = <75000>;
+        };
+
+        cpu-alert-2 {
+            temperature = <80000>;
+        };
+
+        cpu-crit-0 {
+            temperature = <90000>;
+        };
+    };
+};
+
+&gpu_thermal {
+    polling-delay = <1000>;
+    polling-delay-passive = <1000>;
+
+    trips {
+        cpu-alert-0 {
+            temperature = <70000>;
+        };
+
+        cpu-alert-1 {
+            temperature = <75000>;
+        };
+
+        cpu-alert-2 {
+            temperature = <80000>;
+        };
+
+        cpu-crit-0 {
+            temperature = <90000>;
+        };
+    };
+};

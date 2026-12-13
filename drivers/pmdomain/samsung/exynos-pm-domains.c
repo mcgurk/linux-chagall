@@ -10,6 +10,7 @@
 // based power domain support is included.
 
 #include <linux/io.h>
+#include <linux/string.h>
 #include <linux/err.h>
 #include <linux/platform_device.h>
 #include <linux/slab.h>
@@ -130,7 +131,35 @@ static int exynos_pd_probe(struct platform_device *pdev)
 
 	on = readl_relaxed(pd->base + 0x4) & pd->local_pwr_cfg;
 
-	pm_genpd_init(&pd->pd, NULL, !on);
+	/* CHAGALL_TEST7: preserve bootloader display power domain */
+	if (!strcmp(pd->pd.name, "DISP")) {
+		pr_info("CHAGALL_TEST7: DISP probe\n");
+		pr_info("CHAGALL_TEST7: DISP CONFIG=0x%08x\n",
+			readl_relaxed(pd->base));
+		pr_info("CHAGALL_TEST7: DISP STATUS=0x%08x\n",
+			readl_relaxed(pd->base + 0x4));
+		pr_info("CHAGALL_TEST7: DISP MASK=0x%08x\n",
+			pd->local_pwr_cfg);
+
+		if (on == pd->local_pwr_cfg) {
+			pd->pd.flags |= GENPD_FLAG_ALWAYS_ON;
+			pr_info("CHAGALL_TEST7: DISP initially ON\n");
+			pr_info("CHAGALL_TEST7: DISP ALWAYS_ON enabled\n");
+		} else {
+			pr_warn("CHAGALL_TEST7: DISP initially OFF or partial\n");
+			pr_warn("CHAGALL_TEST7: preserving normal behaviour\n");
+		}
+	}
+
+	ret = pm_genpd_init(&pd->pd, NULL, !on);
+	if (ret) {
+		dev_err(dev, "PM domain init failed: %d\n", ret);
+		return ret;
+	}
+
+	if (!strcmp(pd->pd.name, "DISP"))
+		pr_info("CHAGALL_TEST7: DISP initialized flags=0x%x\n",
+			pd->pd.flags);
 	ret = of_genpd_add_provider_simple(np, &pd->pd);
 
 	if (ret == 0 && of_parse_phandle_with_args(np, "power-domains",

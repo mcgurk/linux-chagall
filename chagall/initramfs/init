@@ -1,0 +1,72 @@
+#!/bin/sh
+
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export HOME=/root
+export TERM=vt100
+
+/bin/busybox --install -s /bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mount -t tmpfs tmpfs /run
+mount -t devpts devpts /dev/pts 2>/dev/null || {
+    mkdir -p /dev/pts
+    mount -t devpts devpts /dev/pts
+}
+
+echo "========================================"
+echo "Samsung SM-T805 Mainline Linux"
+echo "Chagall LTE bring-up v2"
+echo "========================================"
+
+hostname chagalllte
+
+echo "CHAGALL: initramfs started" > /dev/kmsg
+
+
+(
+    while true; do
+        for z in /sys/class/thermal/thermal_zone*; do
+            [ -r "$z/temp" ] || continue
+            t=$(cat "$z/temp")
+            n=$(cat "$z/type")
+            echo "CHAGALL THERMAL: $n $t" > /dev/kmsg
+        done
+        sleep 5
+    done
+) &
+
+ip link set lo up
+
+
+echo "Waiting for USB Ethernet..."
+
+i=0
+while [ "$i" -lt 30 ]; do
+    if [ -d /sys/class/net/usb0 ]; then
+        break
+    fi
+    sleep 1
+    i=$((i + 1))
+done
+
+if [ -d /sys/class/net/usb0 ]; then
+    ip addr add 192.168.77.2/24 dev usb0
+    ip link set usb0 up
+
+    echo "CHAGALL: USB Ethernet ready" > /dev/kmsg
+
+    telnetd -b 192.168.77.2:23 -l /bin/sh
+
+    echo "Telnet available at 192.168.77.2"
+else
+    echo "CHAGALL: USB Ethernet not found" > /dev/kmsg
+fi
+
+uname -a
+ip addr show
+
+while true; do
+    sleep 60
+done

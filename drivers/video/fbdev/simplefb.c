@@ -12,6 +12,7 @@
  * Copyright (C) 1996 Paul Mackerras
  */
 
+#include <linux/bitops.h>
 #include <linux/aperture.h>
 #include <linux/errno.h>
 #include <linux/fb.h>
@@ -538,6 +539,72 @@ static int simplefb_attach_genpds(struct simplefb_par *par,
 }
 #endif
 
+/*
+ * CHAGALL_TEST12: preserve Samsung bootloader display setup.
+ * Samsung Galaxy Tab S 10.5 LTE / Exynos5420.
+ */
+static void chagall_enable_display(struct platform_device *pdev,
+                                   struct fb_info *info)
+{
+        void __iomem *trigcon;
+        u32 old, val;
+
+        if (!of_machine_is_compatible("samsung,chagall-lte"))
+                return;
+
+        if (info->fix.smem_start != 0x67000000 ||
+            info->fix.smem_len != 0xfa0000 ||
+            info->var.xres != 2560 ||
+            info->var.yres != 1600 ||
+            info->var.bits_per_pixel != 32 ||
+            info->fix.line_length != 10240) {
+                dev_warn(&pdev->dev,
+                         "CHAGALL_TEST12: unexpected framebuffer\n");
+                return;
+        }
+
+        dev_info(&pdev->dev,
+                 "CHAGALL_TEST12: activating FIMD1 display\n");
+
+        trigcon = ioremap(0x144201a4, sizeof(u32));
+        if (!trigcon) {
+                dev_err(&pdev->dev,
+                        "CHAGALL_TEST12: TRIGCON mapping failed\n");
+                return;
+        }
+
+        old = readl(trigcon);
+
+        dev_info(&pdev->dev,
+                 "CHAGALL_TEST12: TRIGCON before=0x%08x\n", old);
+
+        if (old == 0x80000008) {
+                writel(old | BIT(4), trigcon);
+
+                val = readl(trigcon);
+
+                dev_info(&pdev->dev,
+                         "CHAGALL_TEST12: TRIGCON after=0x%08x\n",
+                         val);
+
+                if (val == 0x80000018)
+                        dev_info(&pdev->dev,
+                                 "CHAGALL_TEST12: display trigger enabled\n");
+                else
+                        dev_warn(&pdev->dev,
+                                 "CHAGALL_TEST12: unexpected readback\n");
+
+        } else if (old == 0x80000018) {
+                dev_info(&pdev->dev,
+                         "CHAGALL_TEST12: trigger already enabled\n");
+        } else {
+                dev_warn(&pdev->dev,
+                         "CHAGALL_TEST12: unexpected TRIGCON, skipping\n");
+        }
+
+        iounmap(trigcon);
+}
+
 static int simplefb_probe(struct platform_device *pdev)
 {
 	int ret;
@@ -651,6 +718,9 @@ static int simplefb_probe(struct platform_device *pdev)
 		dev_err(&pdev->dev, "Unable to register simplefb: %d\n", ret);
 		goto error_genpds;
 	}
+
+	chagall_enable_display(pdev, info);
+
 
 	dev_info(&pdev->dev, "fb%d: simplefb registered!\n", info->node);
 

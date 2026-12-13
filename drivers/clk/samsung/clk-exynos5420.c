@@ -1222,7 +1222,9 @@ static const struct samsung_div_clock exynos5x_disp_div_clks[] __initconst = {
 };
 
 static const struct samsung_gate_clock exynos5x_disp_gate_clks[] __initconst = {
-	GATE(CLK_FIMD1, "fimd1", "aclk300_disp1", GATE_IP_DISP1, 0, 0, 0),
+	/* CHAGALL_TEST9: keep FIMD1 clock enabled */
+    GATE(CLK_FIMD1, "fimd1", "aclk300_disp1",
+         GATE_IP_DISP1, 0, CLK_IS_CRITICAL, 0),
 	GATE(CLK_DSIM1, "dsim1", "aclk200_disp1", GATE_IP_DISP1, 3, 0, 0),
 	GATE(CLK_DP1, "dp1", "aclk200_disp1", GATE_IP_DISP1, 4, 0, 0),
 	GATE(CLK_MIXER, "mixer", "aclk200_disp1", GATE_IP_DISP1, 5, 0, 0),

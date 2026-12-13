@@ -5,6 +5,7 @@
 // Common Clock Framework support for Exynos5 power-domain dependent clocks
 
 #include <linux/io.h>
+#include <linux/string.h>
 #include <linux/of.h>
 #include <linux/platform_device.h>
 #include <linux/pm_domain.h>
@@ -27,6 +28,36 @@ static void exynos5_subcmu_clk_save(void __iomem *base,
 		rd->save &= rd->mask;
 	}
 };
+
+/*
+ * CHAGALL_TEST10
+ * Preserve bootloader display clock configuration during
+ * early clock initialization. Save the original masked
+ * values for subsequent normal restore operations.
+ */
+static void __init chagall_disp_clk_save_only(
+        void __iomem *base,
+        struct exynos5_subcmu_reg_dump *rd,
+        unsigned int num_regs)
+{
+    unsigned int i;
+    u32 original, proposed;
+
+    pr_info("CHAGALL_TEST10: DISP early clock preservation BEGIN\n");
+
+    for (i = 0; i < num_regs; i++, rd++) {
+        original = readl(base + rd->offset);
+        proposed = (original & ~rd->mask) | rd->value;
+
+        rd->save = original & rd->mask;
+
+        pr_info("CHAGALL_TEST10: REG[%u] offset=0x%08x original=0x%08x proposed=0x%08x mask=0x%08x\n",
+                i, rd->offset, original, proposed, rd->mask);
+    }
+
+    pr_info("CHAGALL_TEST10: DISP early clock writes skipped\n");
+    pr_info("CHAGALL_TEST10: DISP early clock preservation END\n");
+}
 
 static void exynos5_subcmu_clk_restore(void __iomem *base,
 				       struct exynos5_subcmu_reg_dump *rd,
@@ -65,8 +96,18 @@ void exynos5_subcmus_init(struct samsung_clk_provider *_ctx, int _nr_cmus,
 	for (; _nr_cmus--; _cmu++) {
 		exynos5_subcmu_defer_gate(ctx, (*_cmu)->gate_clks,
 					  (*_cmu)->nr_gate_clks);
-		exynos5_subcmu_clk_save(ctx->reg_base, (*_cmu)->suspend_regs,
-					(*_cmu)->nr_suspend_regs);
+		if ((*_cmu)->pd_name &&
+                    !strcmp((*_cmu)->pd_name, "DISP")) {
+                chagall_disp_clk_save_only(
+                        ctx->reg_base,
+                        (*_cmu)->suspend_regs,
+                        (*_cmu)->nr_suspend_regs);
+        } else {
+                exynos5_subcmu_clk_save(
+                        ctx->reg_base,
+                        (*_cmu)->suspend_regs,
+                        (*_cmu)->nr_suspend_regs);
+        }
 	}
 }
 
