@@ -1,0 +1,28 @@
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bcmsdh.c
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/bcmsdh.c
+@@ -747,6 +747,11 @@
+ 	return 0;
+ }
+ 
++/* CHAGALL_TEST27: disable SDIO scatter-gather */
++static bool brcmf_nosg;
++module_param_named(nosg, brcmf_nosg, bool, 0444);
++MODULE_PARM_DESC(nosg, "Disable SDIO RX and TX scatter-gather");
++
+ void brcmf_sdiod_sgtable_alloc(struct brcmf_sdio_dev *sdiodev)
+ {
+ 	struct sdio_func *func;
+@@ -757,7 +762,12 @@
+ 
+ 	func = sdiodev->func2;
+ 	host = func->card->host;
+-	sdiodev->sg_support = host->max_segs > 1;
++	sdiodev->sg_support = !brcmf_nosg && host->max_segs > 1;
++
++        pr_info("CHAGALL_TEST27: nosg=%d sg_support=%d max_segs=%u max_seg_size=%u max_req_size=%u f2_block=%u\n",
++                brcmf_nosg, sdiodev->sg_support,
++                host->max_segs, host->max_seg_size,
++                host->max_req_size, func->cur_blksize);
+ 	max_blocks = min_t(uint, host->max_blk_count, 511u);
+ 	sdiodev->max_request_size = min_t(uint, host->max_req_size,
+ 					  max_blocks * func->cur_blksize);

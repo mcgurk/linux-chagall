@@ -20,13 +20,12 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[v0.4.0 • Linux-test23](TEST23.md) — December 13, 2026
+[v0.5.0 • Test27](TEST27.md) — December 13, 2026
 
-Linux 6.12.121 boots Debian 13 armhf from microSD via the Samsung
-bootloader and an embedded BusyBox initramfs. SSH works over USB.
-Normal power-on and systemctl reboot now start Debian automatically.
-Test23 brought CPUs 1–3 online before systemd. In one measured boot,
-SSH listened at 9.854 s and graphical.target was reached by 9.859 s.
+The SM-T805 boots Debian 13 armhf from microSD with four Cortex-A15
+cores. [Test24](TEST24.md) enables the BCM4354 SDIO bus. Test27
+adds automatic Wi-Fi and SSH access with the USB cable disconnected.
+USB Ethernet remains available. See [Test23](TEST23.md) for early SMP.
 
 ## Hardware support
 
@@ -47,7 +46,7 @@ SSH listened at 9.854 s and graphical.target was reached by 9.859 s.
 | Touchscreen | Synaptics S5710 multitouch |
 | Internal eMMC | Pending |
 | microSD | 4-bit SD High Speed |
-| Wi-Fi | Pending |
+| Wi-Fi | BCM4354 SDIO, WPA2, 5 GHz tested with nosg=1 |
 | Bluetooth | Pending |
 | Audio | Pending |
 | GPU acceleration | Pending |

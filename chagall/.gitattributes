@@ -1,0 +1,3 @@
+# Preserve unified diff context and original source indentation.
+devicetree/test24.diff -whitespace
+patches/brcmfmac-sdio-nosg.patch -whitespace

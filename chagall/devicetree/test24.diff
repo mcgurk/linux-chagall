@@ -1,0 +1,11 @@
+--- test23.dts
++++ test24.dts
+@@ -1019,7 +1019,7 @@
+ 			clocks = <0x02 0x160 0x02 0x85>;
+ 			clock-names = "biu", "ciu";
+ 			fifo-depth = <0x40>;
+-			status = "disabled";
++			status = "okay";
+ 			bus-width = <0x04>;
+ 			cap-sd-highspeed;
+ 			cap-sdio-irq;
