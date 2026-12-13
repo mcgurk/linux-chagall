@@ -20,14 +20,10 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-Linux-test12 — December 13, 2026
+[Linux-test16](TEST16.md) — December 13, 2026
 
-Linux 6.12.121 successfully boots through the original Samsung
-bootloader using a custom ARM boot wrapper and an embedded BusyBox
-initramfs.
-
-The kernel displays its boot messages directly on the built-in
-AMOLED panel using a 160x50 framebuffer console.
+Linux 6.12.121 boots Debian 13 armhf from microSD via the Samsung
+bootloader and an embedded BusyBox initramfs. SSH works over USB.
 
 ## Hardware support
 
@@ -37,7 +33,7 @@ AMOLED panel using a 160x50 framebuffer console.
 | RAM | Working |
 | CPU | Single core enabled |
 | USB Ethernet / RNDIS | Working |
-| Telnet | Working |
+| Telnet | Rescue only, unverified |
 | GPIO keys | Detected |
 | Thermal sensors | Working |
 | S2MPS11 regulators | Working |
@@ -45,9 +41,9 @@ AMOLED panel using a 160x50 framebuffer console.
 | MAX77888 charger | Register access verified |
 | 2560x1600 framebuffer | Working |
 | Framebuffer console | Working |
-| Touchscreen | Pending |
+| Touchscreen | Synaptics S5710 multitouch |
 | Internal eMMC | Pending |
-| microSD | Pending |
+| microSD | 4-bit SD High Speed |
 | Wi-Fi | Pending |
 | Bluetooth | Pending |
 | Audio | Pending |
@@ -99,6 +95,7 @@ Full native display initialization remains a future goal.
 3. Custom ARM boot wrapper v11
 4. Linux zImage with appended Device Tree
 5. Embedded BusyBox initramfs
+6. EXT4 microSD root and systemd
 
 The boot wrapper handles the CPU state inherited from SBOOT,
 including MMU and cache normalization.
@@ -123,9 +120,8 @@ The tested DTB contains additional changes applied directly
 using fdtput. The DTS in the kernel source tree does not yet
 contain every runtime configuration change.
 
-The current build configuration contains development-machine
-paths. The BusyBox binary and complete initramfs filesystem
-are not included.
+Use the test16 configuration helper to supply the initramfs source.
+The BusyBox binary is external.
 
 ## USB networking
 
@@ -136,7 +132,7 @@ are not included.
 
 ## Security warning
 
-The experimental initramfs starts an unauthenticated root
+The rescue path starts an unauthenticated root
 Telnet shell over USB Ethernet.
 
 Use only on an isolated development connection.

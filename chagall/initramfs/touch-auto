@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+for e in /sys/class/input/event*; do
+    [ -r "$e/device/name" ] || continue
+    name=$(cat "$e/device/name")
+    path=$(readlink -f "$e/device")
+    echo "$e $name $path"
+    case "$path" in
+        */0-0020/*|*/rmi4-*/*) exec /bin/touch-test "/dev/input/${e##*/}" ;;
+    esac
+done
+echo 'No RMI4 event device found'
+exit 1

@@ -8,6 +8,18 @@
 	chassis-type = "tablet";
 	model = "Samsung Chagall LTE based on Exynos5420";
 
+	regulator-microsd {
+		phandle = <0x75>;
+		startup-delay-us = <0x2710>;
+		enable-active-high;
+		gpio = <0x74 0x00 0x00>;
+		vin-supply = <0x36>;
+		regulator-max-microvolt = <0x2ab980>;
+		regulator-min-microvolt = <0x2ab980>;
+		regulator-name = "chagall-microsd";
+		compatible = "regulator-fixed";
+	};
+
 	reserved-memory {
 		ranges;
 		#size-cells = <0x01>;
@@ -160,11 +172,39 @@
 			#address-cells = <0x01>;
 			#size-cells = <0x00>;
 			samsung,sysreg-phandle = <0x05>;
-			status = "disabled";
+			status = "okay";
 			clocks = <0x02 0x105>;
 			clock-names = "i2c";
 			pinctrl-names = "default";
 			pinctrl-0 = <0x06>;
+
+			touchscreen@20 {
+				interrupts = <0x06 0x08>;
+				pinctrl-names = "default";
+				#size-cells = <0x00>;
+				#address-cells = <0x01>;
+				syna,startup-delay-ms = <0x64>;
+				pinctrl-0 = <0x73>;
+				vio-supply = <0x72>;
+				vdd-supply = <0x71>;
+				interrupt-parent = <0x70>;
+				reg = <0x20>;
+				compatible = "syna,rmi4-i2c";
+
+				rmi4-f12@12 {
+					touchscreen-inverted-y;
+					touchscreen-inverted-x;
+					syna,sensor-type = <0x01>;
+					reg = <0x12>;
+				};
+
+				rmi4-f11@11 {
+					touchscreen-inverted-y;
+					touchscreen-inverted-x;
+					syna,sensor-type = <0x01>;
+					reg = <0x11>;
+				};
+			};
 		};
 
 		i2c@12c70000 {
@@ -682,6 +722,7 @@
 					};
 
 					LDO24 {
+						phandle = <0x71>;
 						regulator-name = "VDD_TSP_3V3";
 						regulator-min-microvolt = <0x325aa0>;
 						regulator-max-microvolt = <0x325aa0>;
@@ -745,6 +786,7 @@
 					};
 
 					LDO32 {
+						phandle = <0x72>;
 						regulator-name = "VDD_TSP_1V8";
 						regulator-min-microvolt = <0x1cfde0>;
 						regulator-max-microvolt = <0x1cfde0>;
@@ -994,6 +1036,12 @@
 		};
 
 		mmc@12220000 {
+			cap-sd-highspeed;
+			max-frequency = <0x2faf080>;
+			disable-wp;
+			no-mmc;
+			no-sdio;
+			no-1-8-v;
 			compatible = "samsung,exynos5420-dw-mshc";
 			interrupts = <0x00 0x4d 0x04>;
 			#address-cells = <0x01>;
@@ -1002,9 +1050,8 @@
 			clocks = <0x02 0x161 0x02 0x86>;
 			clock-names = "biu", "ciu";
 			fifo-depth = <0x40>;
-			status = "disabled";
+			status = "okay";
 			bus-width = <0x04>;
-			cap-sd-highspeed;
 			card-detect-delay = <0xc8>;
 			cd-gpios = <0x30 0x04 0x01>;
 			pinctrl-0 = <0x31 0x32 0x33 0x34 0x35>;
@@ -1012,8 +1059,7 @@
 			samsung,dw-mshc-ciu-div = <0x03>;
 			samsung,dw-mshc-ddr-timing = <0x00 0x02>;
 			samsung,dw-mshc-sdr-timing = <0x00 0x04>;
-			sd-uhs-sdr50;
-			vmmc-supply = <0x36>;
+			vmmc-supply = <0x75>;
 			vqmmc-supply = <0x37>;
 		};
 
@@ -1178,6 +1224,12 @@
 			reg = <0x13400000 0x1000>;
 			interrupts = <0x00 0x2d 0x04>;
 
+			chagall-tsp-irq-pins {
+				phandle = <0x73>;
+				samsung,pin-pud = <0x00>;
+				samsung,pins = "gpx1-6";
+			};
+
 			wakeup-interrupt-controller {
 				compatible = "samsung,exynos4210-wakeup-eint";
 				interrupt-parent = <0x01>;
@@ -1203,6 +1255,7 @@
 			};
 
 			gpx1-gpio-bank {
+				phandle = <0x70>;
 				gpio-controller;
 				#gpio-cells = <0x02>;
 				interrupt-controller;
@@ -1321,6 +1374,7 @@
 			};
 
 			gpy2-gpio-bank {
+				phandle = <0x74>;
 				gpio-controller;
 				#gpio-cells = <0x02>;
 			};
@@ -1877,7 +1931,7 @@
 			i2c0-bus-pins {
 				samsung,pins = "gpb3-0", "gpb3-1";
 				samsung,pin-function = <0x02>;
-				samsung,pin-pud = <0x03>;
+				samsung,pin-pud = <0x00>;
 				samsung,pin-drv = <0x00>;
 				phandle = <0x06>;
 			};

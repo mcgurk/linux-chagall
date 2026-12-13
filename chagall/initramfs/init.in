@@ -22,6 +22,46 @@ echo "========================================"
 
 hostname chagalllte
 
+log16() {
+    echo "CHAGALL_TEST16 $*" >/dev/kmsg
+    echo "CHAGALL_TEST16 $*" >/dev/tty1
+}
+sdboot() {
+    part=/dev/mmcblk2p1
+    mkdir -p /newroot || return 1
+    n=0
+    while [ ! -b "$part" ] && [ "$n" -lt 15 ]; do
+        sleep 1
+        n=$((n+1))
+    done
+    [ -b "$part" ] || return 1
+    [ "$(cat /sys/block/mmcblk2/device/type)" = SD ] || return 1
+    [ "$(cat /sys/block/mmcblk2/device/cid)" = @SD_CID@ ] || return 1
+    uuid=$(hexdump -s 1128 -n 16 -e '16/1 "%02x"' "$part")
+    [ "$uuid" = @ROOT_UUID@ ] || return 1
+    mount -t ext4 -o ro,noatime "$part" /newroot || return 1
+    if [ ! -f /newroot/etc/chagall-test16 ] ||
+       ! chroot /newroot /usr/lib/systemd/systemd --version >/dev/null 2>&1; then
+        umount /newroot
+        return 1
+    fi
+    log16 "Debian root verified, starting systemd"
+    moved=""
+    for d in sys proc run dev; do
+        if ! mount -o move "/$d" "/newroot/$d"; then
+            for m in $moved; do mount -o move "/newroot/$m" "/$m"; done
+            umount /newroot
+            return 1
+        fi
+        moved="$d $moved"
+    done
+    exec /bin/busybox switch_root /newroot /sbin/init
+}
+log16 "Waiting for microSD"
+sdboot
+log16 "BusyBox rescue, isolated USB only"
+
+
 echo "CHAGALL: initramfs started" > /dev/kmsg
 
 
