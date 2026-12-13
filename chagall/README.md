@@ -20,12 +20,13 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[v0.3.0 • Linux-test18](TEST18.md) — December 13, 2026
+[v0.4.0 • Linux-test23](TEST23.md) — December 13, 2026
 
 Linux 6.12.121 boots Debian 13 armhf from microSD via the Samsung
 bootloader and an embedded BusyBox initramfs. SSH works over USB.
 Normal power-on and systemctl reboot now start Debian automatically.
-The optional Debian timer brings CPUs 1–3 online after 90 seconds.
+Test23 brought CPUs 1–3 online before systemd. In one measured boot,
+SSH listened at 9.854 s and graphical.target was reached by 9.859 s.
 
 ## Hardware support
 
@@ -33,7 +34,7 @@ The optional Debian timer brings CPUs 1–3 online after 90 seconds.
 |---|---|
 | Kernel boot | Working |
 | RAM | Working |
-| CPU | 4 Cortex-A15 cores via delayed hotplug |
+| CPU | 4 Cortex-A15 cores via initramfs hotplug |
 | USB Ethernet / RNDIS | Working |
 | Telnet | Rescue only, unverified |
 | GPIO keys | Detected |
@@ -122,7 +123,7 @@ The tested DTB contains additional changes applied directly
 using fdtput. The DTS in the kernel source tree does not yet
 contain every runtime configuration change.
 
-Use the test16 configuration helper to supply the initramfs source.
+See [Test23](TEST23.md) for the current build and early CPU settings.
 The BusyBox binary is external.
 
 ## USB networking

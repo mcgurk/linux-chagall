@@ -1,0 +1,145 @@
+#!/bin/sh
+
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+export HOME=/root
+export TERM=vt100
+
+/bin/busybox --install -s /bin
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mount -t tmpfs tmpfs /run
+mount -t devpts devpts /dev/pts 2>/dev/null || {
+    mkdir -p /dev/pts
+    mount -t devpts devpts /dev/pts
+}
+
+echo "========================================"
+echo "Samsung SM-T805 Mainline Linux"
+echo "Chagall LTE bring-up v2"
+echo "========================================"
+
+hostname chagalllte
+
+log16() {
+    echo "CHAGALL_TEST23 $*" >/dev/kmsg
+    echo "CHAGALL_TEST23 $*" >/dev/tty1
+}
+early_smp22() {
+    policy=/newroot/etc/chagall-early-smp
+    count=0
+    if [ -f "$policy" ] && [ ! -L "$policy" ]; then
+        count=$(head -c 4 "$policy") || count=0
+    fi
+    case "$count" in
+        1|2|3) ;;
+        *) log16 "early SMP disabled"; return 0 ;;
+    esac
+    for core in 1 2 3; do
+        [ "$core" -le "$count" ] || break
+        control=/sys/devices/system/cpu/cpu$core/online
+        state=$(cat "$control" 2>/dev/null) || state=missing
+        case "$state" in
+            1) continue ;;
+            0) ;;
+            *) log16 "CPU$core state unavailable, stopping early SMP"; break ;;
+        esac
+        log16 "CPU$core starting"
+        if ! echo 1 > "$control" || [ "$(cat "$control")" != 1 ]; then
+            log16 "CPU$core failed, stopping early SMP"
+            break
+        fi
+        log16 "CPU$core online"
+        if [ "$core" -lt "$count" ]; then usleep 100000; fi
+    done
+    log16 "before switch_root: CPUs $(cat /sys/devices/system/cpu/online)"
+    return 0
+}
+sdboot() {
+    part=/dev/mmcblk2p1
+    mkdir -p /newroot || return 1
+    n=0
+    while [ ! -b "$part" ] && [ "$n" -lt 750 ]; do
+        usleep 20000
+        n=$((n+1))
+    done
+    log16 "microSD polling complete, iterations=$n"
+    [ -b "$part" ] || return 1
+    [ "$(cat /sys/block/mmcblk2/device/type)" = SD ] || return 1
+    [ "$(cat /sys/block/mmcblk2/device/cid)" = @SD_CID@ ] || return 1
+    uuid=$(hexdump -s 1128 -n 16 -e '16/1 "%02x"' "$part")
+    [ "$uuid" = @ROOT_UUID@ ] || return 1
+    mount -t ext4 -o ro,noatime "$part" /newroot || return 1
+    if [ ! -f /newroot/etc/chagall-test16 ] ||
+       ! chroot /newroot /usr/lib/systemd/systemd --version >/dev/null 2>&1; then
+        umount /newroot
+        return 1
+    fi
+    log16 "Debian root verified"
+    early_smp22
+    log16 "starting systemd"
+    moved=""
+    for d in sys proc run dev; do
+        if ! mount -o move "/$d" "/newroot/$d"; then
+            for m in $moved; do mount -o move "/newroot/$m" "/$m"; done
+            umount /newroot
+            return 1
+        fi
+        moved="$d $moved"
+    done
+    exec /bin/busybox switch_root /newroot /sbin/init
+}
+log16 "Waiting for microSD"
+sdboot
+log16 "BusyBox rescue, isolated USB only"
+
+
+echo "CHAGALL: initramfs started" > /dev/kmsg
+
+
+(
+    while true; do
+        for z in /sys/class/thermal/thermal_zone*; do
+            [ -r "$z/temp" ] || continue
+            t=$(cat "$z/temp")
+            n=$(cat "$z/type")
+            echo "CHAGALL THERMAL: $n $t" > /dev/kmsg
+        done
+        sleep 5
+    done
+) &
+
+ip link set lo up
+
+
+echo "Waiting for USB Ethernet..."
+
+i=0
+while [ "$i" -lt 30 ]; do
+    if [ -d /sys/class/net/usb0 ]; then
+        break
+    fi
+    sleep 1
+    i=$((i + 1))
+done
+
+if [ -d /sys/class/net/usb0 ]; then
+    ip addr add 192.168.77.2/24 dev usb0
+    ip link set usb0 up
+
+    echo "CHAGALL: USB Ethernet ready" > /dev/kmsg
+
+    telnetd -b 192.168.77.2:23 -l /bin/sh
+
+    echo "Telnet available at 192.168.77.2"
+else
+    echo "CHAGALL: USB Ethernet not found" > /dev/kmsg
+fi
+
+uname -a
+ip addr show
+
+while true; do
+    sleep 60
+done
