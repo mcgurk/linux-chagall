@@ -30,11 +30,25 @@ echo "file /init $OUT/init 0755 0 0"
 for f in busybox touch-auto touch-test; do echo "file /bin/$f $OUT/$f 0755 0 0"; done
 } > "$OUT/init.list"
 scripts/config --file "$OUT/.config" --set-str INITRAMFS_SOURCE "$OUT/init.list"
+dtb=$src/chagall/devicetree/exynos5420-chagall-lte-test24.dtb
+variant=test24
+if [[ ${1:-} == test30e ]]; then
+    variant=test30e
+    dtb=$OUT/test30e.dtb
+    bash chagall/scripts/test30e-dtb.sh "$dtb"
+    scripts/config --file "$OUT/.config" --set-str LOCALVERSION -chagalllte-v28 \
+        -d USB_DWC3_GADGET -d USB_DWC3_HOST -e USB_DWC3_DUAL_ROLE
+fi
 make O="$OUT" olddefconfig
+if [[ $variant == test30e ]]; then
+    for opt in USB_DWC3_DUAL_ROLE USB_ROLE_SWITCH USB_DWC3_EXYNOS USB_XHCI_PLATFORM USB_ETH USB_ETH_RNDIS USB_HID DEBUG_FS EXYNOS_ADC BATTERY_MAX17042; do
+        grep -qx "CONFIG_$opt=y" "$OUT/.config"
+    done
+fi
 make O="$OUT" -j"${JOBS:-4}" zImage
 cd "$OUT"
 # Use the wrapper source in this checkout, with our kernel and DTB as payload.
-cat arch/arm/boot/zImage "$OLDPWD/chagall/devicetree/exynos5420-chagall-lte-test24.dtb" > payload
+cat arch/arm/boot/zImage "$dtb" > payload
 sed '/^[[:space:]]*\.incbin /c\    .incbin "payload"' "$OLDPWD/chagall/bootwrapper/wrapper-v11.S" > wrapper.S
 grep -q 'incbin "payload"' wrapper.S
 arm-linux-gnueabihf-as -march=armv7-a -o wrapper.o wrapper.S
@@ -58,7 +72,7 @@ mkbootimg --header_version 0 --kernel zImage-dtb --base 0x10000000 \
     --board '' --cmdline '' --output boot.img
 printf SEANDROIDENFORCE >> boot.img
 dd if=boot.img bs=2048 skip=1 status=none | cmp -n "$(stat -c %s zImage-dtb)" - zImage-dtb
-pkg=chagall-linux-test24-BOOT.tar
+pkg=chagall-linux-${variant}-BOOT.tar
 python3 "$src/chagall/scripts/package-test18.py" "$BOOT_BACKUP" boot.img \
     "$(sha256sum boot.img | cut -d' ' -f1)" "$pkg"
 tar -xOf "$pkg" boot.img | cmp - boot.img

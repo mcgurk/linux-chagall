@@ -20,12 +20,15 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[v0.5.0 • Test27](TEST27.md) — December 13, 2026
+[Test30E + Test29G4](TEST29G4.md) — December 14, 2026
 
-The SM-T805 boots Debian 13 armhf from microSD with four Cortex-A15
-cores. [Test24](TEST24.md) enables the BCM4354 SDIO bus. Test27
-adds automatic Wi-Fi and SSH access with the USB cable disconnected.
-USB Ethernet remains available. See [Test23](TEST23.md) for early SMP.
+Debian 13 armhf boots from microSD with four Cortex-A15 cores.
+A Logitech K400 on externally powered USB OTG works at the local
+login prompt after reboot. The external module switches back to USB
+device mode when the powered adapter is removed.
+
+See [Test27](TEST27.md) for Wi-Fi and SSH, [Test24](TEST24.md) for
+SDIO and [Test23](TEST23.md) for early SMP.
 
 ## Hardware support
 
@@ -36,11 +39,14 @@ USB Ethernet remains available. See [Test23](TEST23.md) for early SMP.
 | CPU | 4 Cortex-A15 cores via initramfs hotplug |
 | USB Ethernet / RNDIS | Working |
 | Telnet | Rescue only, unverified |
+| Externally powered USB OTG | Automatic host/device switching with Test29G4 |
+| Local keyboard login | Logitech K400 via 046d:c52b |
+| Exynos ADC | IIO raw readings verified |
 | GPIO keys | Detected |
 | Thermal sensors | Working |
 | S2MPS11 regulators | Working |
-| MAX17050 fuel gauge | Register access verified |
-| MAX77888 charger | Register access verified |
+| MAX17050 fuel gauge | power_supply and hwmon |
+| MAX77888 charger | USB/AC detection only, battery can still discharge |
 | 2560x1600 framebuffer | Working |
 | Framebuffer console | Working |
 | Touchscreen | Synaptics S5710 multitouch |
@@ -122,7 +128,7 @@ The tested DTB contains additional changes applied directly
 using fdtput. The DTS in the kernel source tree does not yet
 contain every runtime configuration change.
 
-See [Test23](TEST23.md) for the current build and early CPU settings.
+See [Test29G4](TEST29G4.md) for the current build and service setup.
 The BusyBox binary is external.
 
 ## USB networking
