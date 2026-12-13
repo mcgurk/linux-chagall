@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eu
+echo "CHAGALL: Starting Cortex-A15 secondary CPUs"
+for cpu in 1 2 3; do
+    path="/sys/devices/system/cpu/cpu${cpu}/online"
+    if [ ! -e "$path" ]; then
+        echo "CPU${cpu}: missing online control"
+        exit 1
+    fi
+    if [ "$(cat "$path")" = 0 ]; then
+        echo "CPU${cpu}: powering up"
+        echo 1 > "$path"
+        sleep 2
+    fi
+    [ "$(cat "$path")" = 1 ] || exit 1
+    echo "CPU${cpu}: online"
+done
+cat /sys/devices/system/cpu/online

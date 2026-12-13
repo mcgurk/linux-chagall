@@ -20,10 +20,12 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[Linux-test16](TEST16.md) — December 13, 2026
+[v0.3.0 • Linux-test18](TEST18.md) — December 13, 2026
 
 Linux 6.12.121 boots Debian 13 armhf from microSD via the Samsung
 bootloader and an embedded BusyBox initramfs. SSH works over USB.
+Normal power-on and systemctl reboot now start Debian automatically.
+The optional Debian timer brings CPUs 1–3 online after 90 seconds.
 
 ## Hardware support
 
@@ -31,7 +33,7 @@ bootloader and an embedded BusyBox initramfs. SSH works over USB.
 |---|---|
 | Kernel boot | Working |
 | RAM | Working |
-| CPU | Single core enabled |
+| CPU | 4 Cortex-A15 cores via delayed hotplug |
 | USB Ethernet / RNDIS | Working |
 | Telnet | Rescue only, unverified |
 | GPIO keys | Detected |
@@ -91,7 +93,7 @@ Full native display initialization remains a future goal.
 ## Boot process
 
 1. Samsung SBOOT
-2. Android recovery image
+2. Android boot image in BOOT
 3. Custom ARM boot wrapper v11
 4. Linux zImage with appended Device Tree
 5. Embedded BusyBox initramfs
@@ -151,7 +153,7 @@ This kernel is intended for development on the SM-T805 only.
 
 ## Recovery
 
-Development images have been tested using the recovery
-partition while preserving the original Android installation.
+Test18 replaces the Android BOOT image. Keep the known working
+Test16 image in RECOVERY as a fallback.
 
 Always maintain a working recovery backup.

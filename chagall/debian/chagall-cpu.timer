@@ -1,0 +1,10 @@
+[Unit]
+Description=Delayed Chagall CPU activation
+
+[Timer]
+OnBootSec=90s
+AccuracySec=1s
+Unit=chagall-cpu.service
+
+[Install]
+WantedBy=timers.target

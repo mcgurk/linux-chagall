@@ -1,0 +1,10 @@
+[Unit]
+Description=Chagall Cortex-A15 CPU activation
+After=ssh.service
+ConditionKernelCommandLine=maxcpus=1
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/chagall-cpu-online
+RemainAfterExit=yes
+TimeoutStartSec=30
