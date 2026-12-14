@@ -20,7 +20,14 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[Test33B–G](TEST33G.md) — December 14, 2026
+[Test33H–M](TEST33M.md) — December 14, 2026
+
+One WM5102 machine module supports manual switching between speakers
+and headphones. ALSA plug and dmix handle rate conversion and concurrent
+playback. On Test33J with the Test33M loader, the card registered at
+9.10 s and boot completed in 11.01 s in one measured run.
+
+### [Test33B–G](TEST33G.md)
 
 Debian 13 armhf played SLAY Radio through the built-in stereo speakers.
 Wired stereo headphones also worked with a separate WM5102 machine module.
@@ -68,7 +75,7 @@ SDIO and [Test23](TEST23.md) for early SMP.
 | microSD | 4-bit SD High Speed |
 | Wi-Fi | BCM4354 SDIO, WPA2, 5 GHz tested with nosg=1 |
 | Bluetooth | Pending |
-| Audio | WM5102 stereo playback, separate speaker and headphone modules, 48 kHz S16_LE |
+| Audio | WM5102 stereo playback, switchable speakers and headphones, dmix, 48 kHz S16_LE |
 | GPU rendering | Panfrost, four of six shader cores, offscreen GLES 2.0 verified |
 | X11 desktop | Openbox on fbdev, K400 and touch working, GLX software rendering |
 | CPU frequency scaling | Pending |
@@ -143,7 +150,7 @@ The tested DTB contains additional changes applied directly
 using fdtput. The DTS in the kernel source tree does not yet
 contain every runtime configuration change.
 
-See [Test33B–G](TEST33G.md) for display and audio, [Test32F](TEST32F.md) for the GPU build and [Test29G4](TEST29G4.md) for OTG setup.
+See [Test33H–M](TEST33M.md) for audio startup, [Test33B–G](TEST33G.md) for display and early audio, [Test32F](TEST32F.md) for the GPU build and [Test29G4](TEST29G4.md) for OTG setup.
 The BusyBox binary is external.
 
 ## USB networking
