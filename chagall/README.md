@@ -20,7 +20,14 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[Test32F + Test32H](TEST32F.md) — December 14, 2026
+[Test33B–G](TEST33G.md) — December 14, 2026
+
+Debian 13 armhf played SLAY Radio through the built-in stereo speakers.
+Wired stereo headphones also worked with a separate WM5102 machine module.
+SimpleDRM drove the framebuffer console. Intermittent boot stalls,
+ASRC warnings and Panfrost timeouts remain under investigation.
+
+### [Test32F + Test32H](TEST32F.md)
 
 Panfrost renders OpenGL ES 2.0 on the Mali-T628 MP6. A memory mapping
 change fixed reproducible JOB_READ_FAULT failures on this tablet.
@@ -54,14 +61,14 @@ SDIO and [Test23](TEST23.md) for early SMP.
 | S2MPS11 regulators | Working |
 | MAX17050 fuel gauge | power_supply and hwmon |
 | MAX77888 charger | USB/AC detection only, battery can still discharge |
-| 2560x1600 framebuffer | Working |
+| 2560x1600 framebuffer | SimpleDRM verified on Test33B |
 | Framebuffer console | Working |
 | Touchscreen | Synaptics S5710 multitouch |
 | Internal eMMC | Pending |
 | microSD | 4-bit SD High Speed |
 | Wi-Fi | BCM4354 SDIO, WPA2, 5 GHz tested with nosg=1 |
 | Bluetooth | Pending |
-| Audio | Pending |
+| Audio | WM5102 stereo playback, separate speaker and headphone modules, 48 kHz S16_LE |
 | GPU rendering | Panfrost, four of six shader cores, offscreen GLES 2.0 verified |
 | X11 desktop | Openbox on fbdev, K400 and touch working, GLX software rendering |
 | CPU frequency scaling | Pending |
@@ -136,7 +143,7 @@ The tested DTB contains additional changes applied directly
 using fdtput. The DTS in the kernel source tree does not yet
 contain every runtime configuration change.
 
-See [Test32F](TEST32F.md) for the GPU build and [Test29G4](TEST29G4.md) for OTG setup.
+See [Test33B–G](TEST33G.md) for display and audio, [Test32F](TEST32F.md) for the GPU build and [Test29G4](TEST29G4.md) for OTG setup.
 The BusyBox binary is external.
 
 ## USB networking
