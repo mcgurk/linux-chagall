@@ -1,0 +1,12 @@
+--- a/drivers/iommu/io-pgtable-arm.c
++++ b/drivers/iommu/io-pgtable-arm.c
+@@ -491,7 +491,8 @@
+ 	 * "outside the GPU" (i.e. either the Inner or System domain in CPU
+ 	 * terms, depending on coherency).
+ 	 */
+-	if (prot & IOMMU_CACHE && data->iop.fmt != ARM_MALI_LPAE)
++	if (data->iop.fmt == ARM_MALI_LPAE ?
++	    !data->iop.cfg.coherent_walk : (prot & IOMMU_CACHE))
+ 		pte |= ARM_LPAE_PTE_SH_IS;
+ 	else
+ 		pte |= ARM_LPAE_PTE_SH_OS;

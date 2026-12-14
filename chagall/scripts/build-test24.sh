@@ -32,15 +32,32 @@ for f in busybox touch-auto touch-test; do echo "file /bin/$f $OUT/$f 0755 0 0";
 scripts/config --file "$OUT/.config" --set-str INITRAMFS_SOURCE "$OUT/init.list"
 dtb=$src/chagall/devicetree/exynos5420-chagall-lte-test24.dtb
 variant=test24
-if [[ ${1:-} == test30e ]]; then
+if [[ ${1:-} == test30e || ${1:-} == test32f ]]; then
     variant=test30e
     dtb=$OUT/test30e.dtb
     bash chagall/scripts/test30e-dtb.sh "$dtb"
+    if [[ $1 == test32f ]]; then
+        variant=test32f
+        git apply --reverse --check chagall/patches/test32f-mali.patch || {
+            echo "Apply chagall/patches/test32f-mali.patch first (see TEST32F.md)" >&2
+            exit 1
+        }
+        mv "$dtb" "$OUT/test32f.dtb"
+        dtb=$OUT/test32f.dtb
+        gpu=/soc/gpu@11800000
+        [[ $(fdtget "$dtb" "$gpu" status) == disabled ]]
+        fdtput -t s "$dtb" "$gpu" status okay
+        [[ $(fdtget "$dtb" "$gpu" status) == okay ]]
+        scripts/config --file "$OUT/.config" -e DRM_PANFROST
+    fi
     scripts/config --file "$OUT/.config" --set-str LOCALVERSION -chagalllte-v28 \
         -d USB_DWC3_GADGET -d USB_DWC3_HOST -e USB_DWC3_DUAL_ROLE
 fi
 make O="$OUT" olddefconfig
-if [[ $variant == test30e ]]; then
+if [[ $variant == test32f ]]; then
+    grep -qx CONFIG_DRM_PANFROST=y "$OUT/.config"
+fi
+if [[ $variant == test30e || $variant == test32f ]]; then
     for opt in USB_DWC3_DUAL_ROLE USB_ROLE_SWITCH USB_DWC3_EXYNOS USB_XHCI_PLATFORM USB_ETH USB_ETH_RNDIS USB_HID DEBUG_FS EXYNOS_ADC BATTERY_MAX17042; do
         grep -qx "CONFIG_$opt=y" "$OUT/.config"
     done

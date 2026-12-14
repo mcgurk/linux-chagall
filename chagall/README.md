@@ -20,7 +20,14 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
-[Test30E + Test29G4](TEST29G4.md) — December 14, 2026
+[Test32F + Test32H](TEST32F.md) — December 14, 2026
+
+Panfrost renders OpenGL ES 2.0 on the Mali-T628 MP6. A memory mapping
+change fixed reproducible JOB_READ_FAULT failures on this tablet.
+The gears demo copies GPU-rendered frames to an Openbox window.
+Ordinary GLX applications on Xorg fbdev still use llvmpipe.
+
+### [Test30E + Test29G4](TEST29G4.md)
 
 Debian 13 armhf boots from microSD with four Cortex-A15 cores.
 A Logitech K400 on externally powered USB OTG works at the local
@@ -55,7 +62,8 @@ SDIO and [Test23](TEST23.md) for early SMP.
 | Wi-Fi | BCM4354 SDIO, WPA2, 5 GHz tested with nosg=1 |
 | Bluetooth | Pending |
 | Audio | Pending |
-| GPU acceleration | Pending |
+| GPU rendering | Panfrost, four of six shader cores, offscreen GLES 2.0 verified |
+| X11 desktop | Openbox on fbdev, K400 and touch working, GLX software rendering |
 | CPU frequency scaling | Pending |
 | Suspend and resume | Pending |
 
@@ -128,7 +136,7 @@ The tested DTB contains additional changes applied directly
 using fdtput. The DTS in the kernel source tree does not yet
 contain every runtime configuration change.
 
-See [Test29G4](TEST29G4.md) for the current build and service setup.
+See [Test32F](TEST32F.md) for the GPU build and [Test29G4](TEST29G4.md) for OTG setup.
 The BusyBox binary is external.
 
 ## USB networking
