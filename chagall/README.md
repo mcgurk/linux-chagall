@@ -20,6 +20,14 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
+[Test34L](TEST34L.md) — December 16, 2026
+
+Debian boots with four Cortex-A15 cores and built-in WM5102 audio.
+The card registered before /init. SLAY Radio played through the speakers.
+Test34KR is the current BusyBox recovery. OTG remains a separate module.
+
+### Earlier audio milestones
+
 [Test33H–M](TEST33M.md) — December 14, 2026
 
 One WM5102 machine module supports manual switching between speakers
@@ -57,9 +65,9 @@ SDIO and [Test23](TEST23.md) for early SMP.
 |---|---|
 | Kernel boot | Working |
 | RAM | Working |
-| CPU | 4 Cortex-A15 cores via initramfs hotplug |
+| CPU | 4 Cortex-A15 cores during kernel SMP startup |
 | USB Ethernet / RNDIS | Working |
-| Telnet | Rescue only, unverified |
+| Telnet | Verified on Test34KR recovery over isolated USB |
 | Externally powered USB OTG | Automatic host/device switching with Test29G4 |
 | Local keyboard login | Logitech K400 via 046d:c52b |
 | Exynos ADC | IIO raw readings verified |
@@ -181,7 +189,6 @@ This kernel is intended for development on the SM-T805 only.
 
 ## Recovery
 
-Test18 replaces the Android BOOT image. Keep the known working
-Test16 image in RECOVERY as a fallback.
+Test34L replaces BOOT only. Keep the working Test34KR in RECOVERY.
 
 Always maintain a working recovery backup.
