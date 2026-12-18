@@ -1,0 +1,16 @@
+[Unit]
+Description=SM-T805 Test35W3 supervised OTG and charger input control
+ConditionKernelVersion=6.12.121-chagalllte-v28+
+After=systemd-modules-load.service
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/usr/local/lib/chagall
+ExecStart=/bin/bash /usr/local/lib/chagall/deploy-35w3.sh boot
+TimeoutStartSec=50
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

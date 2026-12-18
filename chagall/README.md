@@ -20,6 +20,15 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 ## Current milestone
 
+[Test35W3](test35w3/README.md) — December 18, 2026
+
+A powered OTG cold boot followed by manual W3 insertion brought up the
+Logitech keyboard and reached the 900 mA input limit. W2 reached 1200 mA
+on a direct AC boot. The W3 systemd unit is staged for testing. Automatic
+startup and sustained charging remain unverified. Supervised use only.
+
+### Earlier power experiments
+
 [Test35T–W](TEST35W.md) — December 18, 2026
 
 Test35T held a 900 mA input limit on externally powered OTG. On direct AC,
@@ -77,14 +86,14 @@ SDIO and [Test23](TEST23.md) for early SMP.
 | CPU | 4 Cortex-A15 cores during kernel SMP startup |
 | USB Ethernet / RNDIS | Working |
 | Telnet | Verified on Test34KR recovery over isolated USB |
-| Externally powered USB OTG | Test29G4 startup service, adaptive input limit tested with Test35T |
+| Externally powered USB OTG | Test35W3 manual startup after powered OTG cold boot, keyboard working |
 | Local keyboard login | Logitech K400 via 046d:c52b |
 | Exynos ADC | IIO raw readings verified |
 | GPIO keys | Detected |
 | Thermal sensors | Working |
 | S2MPS11 regulators | Working |
 | MAX17050 fuel gauge | power_supply and hwmon |
-| MAX77888 charger | Test35V experimental direct AC input control up to 1200 mA, supervised only |
+| MAX77888 charger | Test35W2 direct AC boot at 1200 mA input limit, supervised only |
 | 2560x1600 framebuffer | SimpleDRM verified on Test33B |
 | Framebuffer console | Working |
 | Touchscreen | Synaptics S5710 multitouch |
