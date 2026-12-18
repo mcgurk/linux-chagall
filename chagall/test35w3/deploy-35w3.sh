@@ -31,7 +31,22 @@ WantedBy=multi-user.target
 UNIT
 }
 archive(){
- local src=/opt/chagall/build-test35w2.GWYGSkGX
+ local src='' d
+ for d in /opt/chagall/build-test35w3.*; do
+   [[ -f $d/chagall_otg.ko && -f $d/power35w3 && -f $d/SHA256SUMS ]] || continue
+   [[ $(modinfo -F version "$d/chagall_otg.ko") == 35.23.3 ]] || continue
+   if [[ -n ${W3_SHA:-} ]]; then
+     [[ $(sha256sum "$d/chagall_otg.ko" | cut -d' ' -f1) == "$W3_SHA" ]] || continue
+   fi
+   (cd "$d"; sha256sum --quiet -c SHA256SUMS) || continue
+   if [[ -n $src ]] && ! cmp -s "$src/chagall_otg.ko" "$d/chagall_otg.ko"; then
+     echo 'Multiple W3 builds. Set W3_SHA to the tablet module SHA256.' >&2
+     return 1
+   fi
+   src=$d
+ done
+ [[ -n $src ]] || { echo 'No verified Test35W3 build found' >&2; return 1; }
+ echo "W3 source: $src"
  local dst=/opt/chagall/images/test35w3-verified
  local tmp sha out hash
  cd "$src"
