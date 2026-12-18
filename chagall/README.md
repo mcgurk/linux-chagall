@@ -24,7 +24,7 @@ Experimental mainline Linux port for the Samsung Galaxy Tab S 10.5 LTE.
 
 A powered OTG cold boot followed by manual W3 insertion brought up the
 Logitech keyboard and reached the 900 mA input limit. W2 reached 1200 mA
-on a direct AC boot. The W3 systemd unit is staged for testing. Automatic
+on a direct AC boot. The W3 service is enabled for the next boot. Automatic
 startup and sustained charging remain unverified. Supervised use only.
 
 ### Earlier power experiments

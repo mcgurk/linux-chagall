@@ -23,19 +23,36 @@ W3 accepts B9=12 or 45 at entry and tracks that value. It does not write B9.
 
 ## Sources and tests
 
-The files here cover input regulation, startup checks, the model and
-its test fixtures. Run from this directory on a development host:
+The tablet build host exported all 38 source and test files, including
+[chagall_otg.c](chagall_otg.c) and the external module Makefile. The
+original build script remains for provenance. To build directly from
+this directory, set KDIR to the matching prepared ARM kernel output
+directory with the correct configuration and Module.symvers.
 
 ```sh
-gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -Wno-unused-variable utest.c -o /tmp/w3test
-/tmp/w3test
+make -C "$KDIR" M="$PWD" ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf- modules
 ```
 
-The build recipe applies the W3 changes to a locally verified Test35V
-snapshot. It requires the original build tree and cross compiler. The
-complete board-specific chagall_otg.c translation unit is still on the
-build host. The policy tests above are self-contained. No module binaries
-or boot images are included.
+All 15 host programs passed against the exported sources. Run them with
+
+```bash
+set -e
+out=$(mktemp -d)
+for t in cases replay htest itest ktest ltest mtest ntest otest ptest qtest rtest stest ttest utest; do
+    gcc -std=c11 -Wall -Wextra -Werror -Wno-unused-function -Wno-unused-variable "$t.c" -o "$out/$t"
+    "$out/$t"
+done
+```
+
+SHA-256 identifiers for this snapshot
+
+- Source archive `c1ded88dbe76f1be1532b67a8a5dba27c575d02be87e535e39864018dbfcf026`
+- Installed module `bc1ffae65cd22a367e0f59080b538235a132255afd7838087df88de706457cd4`
+
+The tablet verified the module digest and enabled W3 for the next boot.
+G4 was disabled. The live session still used the manually inserted module.
+At a later 900 mA HOLD sample the battery supplied 44.5 mA at 30.4 °C.
+Net charging therefore varied with operating conditions.
 
 ## Next-boot deployment
 
